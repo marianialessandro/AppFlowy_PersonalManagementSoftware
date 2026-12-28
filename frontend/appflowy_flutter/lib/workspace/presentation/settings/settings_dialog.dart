@@ -11,7 +11,9 @@ import 'package:appflowy/workspace/application/settings/settings_dialog_bloc.dar
 import 'package:appflowy/workspace/presentation/settings/pages/setting_ai_view/settings_ai_view.dart';
 import 'package:appflowy/workspace/presentation/settings/pages/settings_account_view.dart';
 import 'package:appflowy/workspace/presentation/settings/pages/settings_billing_view.dart';
+import 'package:appflowy/workspace/presentation/settings/pages/settings_finance_view.dart';
 import 'package:appflowy/workspace/presentation/settings/pages/settings_manage_data_view.dart';
+import 'package:appflowy/workspace/presentation/settings/pages/settings_meetings_view.dart';
 import 'package:appflowy/workspace/presentation/settings/pages/settings_plan_view.dart';
 import 'package:appflowy/workspace/presentation/settings/pages/settings_shortcuts_view.dart';
 import 'package:appflowy/workspace/presentation/settings/pages/settings_workspace_view.dart';
@@ -60,7 +62,7 @@ class SettingsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width * 0.6;
+    final size = MediaQuery.sizeOf(context);
     final theme = AppFlowyTheme.of(context);
     final currentWorkspaceMemberRole =
         context.read<UserWorkspaceBloc>().state.currentWorkspace?.role;
@@ -72,8 +74,10 @@ class SettingsDialog extends StatelessWidget {
       )..add(const SettingsDialogEvent.initial()),
       child: BlocBuilder<SettingsDialogBloc, SettingsDialogState>(
         builder: (context, state) => FlowyDialog(
-          width: width,
-          constraints: const BoxConstraints(minWidth: 564),
+          width: size.width * .84,
+          expandHeight: false,
+          constraints: BoxConstraints.tightFor(height: size.height * .91),
+          insetPadding: EdgeInsets.symmetric(horizontal: size.width * .08, vertical: size.height * .045),
           child: ScaffoldMessenger(
             child: Scaffold(
               backgroundColor: theme.backgroundColorScheme.primary,
@@ -143,6 +147,10 @@ class SettingsDialog extends StatelessWidget {
         );
       case SettingsPage.notifications:
         return const SettingsNotificationsView();
+      case SettingsPage.meetings:
+        return const SettingsMeetingsView();
+      case SettingsPage.finance:
+        return const SettingsFinanceView();
       case SettingsPage.cloud:
         return SettingCloud(restartAppFlowy: () => restartApp());
       case SettingsPage.shortcuts:

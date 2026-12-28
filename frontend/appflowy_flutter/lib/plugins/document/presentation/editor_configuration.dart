@@ -66,6 +66,7 @@ Map<String, BlockComponentBuilder> buildBlockComponentBuilders({
   required EditorStyleCustomizer styleCustomizer,
   SlashMenuItemsBuilder? slashMenuItemsBuilder,
   bool editable = true,
+  bool standalone = false,
   ShowPlaceholder? showParagraphPlaceholder,
   String Function(Node)? placeholderText,
   EdgeInsets Function(Node node)? customPadding,
@@ -80,6 +81,7 @@ Map<String, BlockComponentBuilder> buildBlockComponentBuilders({
     configuration: configuration,
     editorState: editorState,
     styleCustomizer: styleCustomizer,
+    standalone: standalone,
     showParagraphPlaceholder: showParagraphPlaceholder,
     placeholderText: placeholderText,
     alwaysDistributeSimpleTableColumnWidths:
@@ -163,7 +165,7 @@ List<OptionAction> _buildOptionActions(BuildContext context, String type) {
   ];
 
   // filter out the copy link to block option if in local mode
-  if (context.read<DocumentBloc?>()?.isLocalMode != true) {
+  if (context.read<DocumentBloc?>()?.isLocalMode == false) {
     standardActions.add(OptionAction.copyLinkToBlock);
   }
 
@@ -296,6 +298,7 @@ Map<String, BlockComponentBuilder> _buildBlockComponentBuilderMap(
   required BlockComponentConfiguration configuration,
   required EditorState editorState,
   required EditorStyleCustomizer styleCustomizer,
+  required bool standalone,
   ShowPlaceholder? showParagraphPlaceholder,
   String Function(Node)? placeholderText,
   EdgeInsets Function(Node)? customHeadingPadding,
@@ -331,31 +334,46 @@ Map<String, BlockComponentBuilder> _buildBlockComponentBuilderMap(
       styleCustomizer,
       customHeadingPadding,
     ),
-    ImageBlockKeys.type: _buildCustomImageBlockComponentBuilder(
-      context,
-      configuration,
-    ),
-    MultiImageBlockKeys.type: _buildMultiImageBlockComponentBuilder(
-      context,
-      configuration,
-    ),
+    if (!standalone) ...{
+      ImageBlockKeys.type: _buildCustomImageBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      MultiImageBlockKeys.type: _buildMultiImageBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      DatabaseBlockKeys.gridType: _buildDatabaseViewBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      DatabaseBlockKeys.boardType: _buildDatabaseViewBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      DatabaseBlockKeys.calendarType: _buildDatabaseViewBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      AiWriterBlockKeys.type: _buildAIWriterBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      FileBlockKeys.type: _buildFileBlockComponentBuilder(
+        context,
+        configuration,
+      ),
+      SubPageBlockKeys.type: _buildSubPageBlockComponentBuilder(
+        context,
+        configuration,
+        styleCustomizer: styleCustomizer,
+      ),
+    },
     TableBlockKeys.type: _buildTableBlockComponentBuilder(
       context,
       configuration,
     ),
     TableCellBlockKeys.type: _buildTableCellBlockComponentBuilder(
-      context,
-      configuration,
-    ),
-    DatabaseBlockKeys.gridType: _buildDatabaseViewBlockComponentBuilder(
-      context,
-      configuration,
-    ),
-    DatabaseBlockKeys.boardType: _buildDatabaseViewBlockComponentBuilder(
-      context,
-      configuration,
-    ),
-    DatabaseBlockKeys.calendarType: _buildDatabaseViewBlockComponentBuilder(
       context,
       configuration,
     ),
@@ -377,10 +395,6 @@ Map<String, BlockComponentBuilder> _buildBlockComponentBuilderMap(
       configuration,
       styleCustomizer,
     ),
-    AiWriterBlockKeys.type: _buildAIWriterBlockComponentBuilder(
-      context,
-      configuration,
-    ),
     ToggleListBlockKeys.type: _buildToggleListBlockComponentBuilder(
       context,
       configuration,
@@ -400,15 +414,6 @@ Map<String, BlockComponentBuilder> _buildBlockComponentBuilderMap(
     VideoBlockKeys.type: _buildLinkPreviewBlockComponentBuilder(
       context,
       configuration,
-    ),
-    FileBlockKeys.type: _buildFileBlockComponentBuilder(
-      context,
-      configuration,
-    ),
-    SubPageBlockKeys.type: _buildSubPageBlockComponentBuilder(
-      context,
-      configuration,
-      styleCustomizer: styleCustomizer,
     ),
     errorBlockComponentBuilderKey: ErrorBlockComponentBuilder(
       configuration: configuration,

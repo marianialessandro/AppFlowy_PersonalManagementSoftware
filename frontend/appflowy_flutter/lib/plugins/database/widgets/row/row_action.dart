@@ -8,6 +8,24 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flowy_infra_ui/flowy_infra_ui.dart';
 import 'package:flutter/material.dart';
 
+class RowOpenAsFullPageButton extends StatelessWidget {
+  const RowOpenAsFullPageButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => FlowyTooltip(
+    message: LocaleKeys.grid_rowPage_openAsFullPage.tr(),
+    child: FlowyIconButton(
+      width: 20,
+      height: 20,
+      icon: const FlowySvg(FlowySvgs.full_view_s),
+      iconColorOnHover: Theme.of(context).colorScheme.onSurface,
+      onPressed: onPressed,
+    ),
+  );
+}
+
 class RowActionList extends StatelessWidget {
   const RowActionList({super.key, required this.rowController});
 

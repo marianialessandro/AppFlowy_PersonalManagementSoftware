@@ -53,6 +53,7 @@ class AppFlowyEditorPage extends StatefulWidget {
     this.placeholderText,
     this.initialSelection,
     this.useViewInfoBloc = true,
+    this.editable = true,
   });
 
   final Widget? header;
@@ -68,6 +69,7 @@ class AppFlowyEditorPage extends StatefulWidget {
   final Selection? initialSelection;
 
   final bool useViewInfoBloc;
+  final bool editable;
 
   @override
   State<AppFlowyEditorPage> createState() => _AppFlowyEditorPageState();
@@ -80,11 +82,13 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
   late final InlineActionsService inlineActionsService = InlineActionsService(
     context: context,
     handlers: [
-      if (FeatureFlag.inlineSubPageMention.isOn)
-        InlineChildPageService(currentViewId: documentBloc.documentId),
-      InlinePageReferenceService(currentViewId: documentBloc.documentId),
-      DateReferenceService(context),
-      ReminderReferenceService(context),
+      if (documentBloc case final document?) ...[
+        if (FeatureFlag.inlineSubPageMention.isOn)
+          InlineChildPageService(currentViewId: document.documentId),
+        InlinePageReferenceService(currentViewId: document.documentId),
+        DateReferenceService(context),
+        ReminderReferenceService(context),
+      ],
     ],
   );
 
@@ -93,10 +97,10 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
     ..._buildFindAndReplaceCommands(),
   ];
 
-  final List<ToolbarItem> toolbarItems = [
-    improveWritingItem,
+  late final List<ToolbarItem> toolbarItems = [
+    if (documentBloc != null) improveWritingItem,
     group0PaddingItem,
-    aiWriterItem,
+    if (documentBloc != null) aiWriterItem,
     customTextHeadingItem,
     buildPaddingPlaceholderItem(
       1,
@@ -130,7 +134,7 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
 
   EditorStyleCustomizer get styleCustomizer => widget.styleCustomizer;
 
-  DocumentBloc get documentBloc => context.read<DocumentBloc>();
+  DocumentBloc? get documentBloc => context.read<DocumentBloc?>();
 
   late final EditorScrollController editorScrollController;
 
@@ -348,9 +352,10 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
       context.read<AppearanceSettingsCubit>().state.enableRtlToolbarItems,
     );
 
-    final isViewDeleted = context.read<DocumentBloc>().state.isDeleted;
-    final isEditable =
-        context.read<PageAccessLevelBloc?>()?.state.isEditable ?? true;
+    final document = documentBloc;
+    final isViewDeleted = document?.state.isDeleted ?? false;
+    final isEditable = widget.editable &&
+        (context.read<PageAccessLevelBloc?>()?.state.isEditable ?? true);
 
     final editor = Directionality(
       textDirection: textDirection,
@@ -374,6 +379,7 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
           context: context,
           editorState: widget.editorState,
           styleCustomizer: widget.styleCustomizer,
+          standalone: document == null,
           showParagraphPlaceholder: widget.showParagraphPlaceholder,
           placeholderText: widget.placeholderText,
         ),
@@ -412,6 +418,7 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
     final editorState = widget.editorState;
 
     if (UniversalPlatform.isMobile) {
+      if (document == null) return editor;
       return AppFlowyMobileToolbar(
         toolbarHeight: 42.0,
         editorState: editorState,
@@ -432,8 +439,8 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
     }
     final appTheme = AppFlowyTheme.of(context);
     return Center(
-      child: BlocProvider.value(
-        value: context.read<DocumentBloc>(),
+      child: _withDocumentBloc(
+        document,
         child: FloatingToolbar(
           floatingToolbarHeight: 40,
           padding: EdgeInsets.symmetric(horizontal: 6),
@@ -448,8 +455,8 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
             boxShadow: appTheme.shadow.small,
           ),
           toolbarBuilder: (_, child, onDismiss, isMetricsChanged) =>
-              BlocProvider.value(
-            value: context.read<DocumentBloc>(),
+              _withDocumentBloc(
+            document,
             child: DesktopFloatingToolbar(
               editorState: editorState,
               onDismiss: onDismiss,
@@ -474,19 +481,20 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
     );
   }
 
+  Widget _withDocumentBloc(DocumentBloc? document, {required Widget child}) =>
+      document == null ? child : BlocProvider.value(value: document, child: child);
+
   List<SelectionMenuItem> _customSlashMenuItems({
     EditorState? editorState,
     Node? node,
   }) {
-    final documentBloc = context.read<DocumentBloc>();
-    final isLocalMode = documentBloc.isLocalMode;
-    final view = context.read<ViewBloc>().state.view;
+    final document = documentBloc;
     return slashMenuItemsBuilder(
       editorState: editorState,
       node: node,
-      isLocalMode: isLocalMode,
-      documentBloc: documentBloc,
-      view: view,
+      isLocalMode: document?.isLocalMode ?? true,
+      documentBloc: document,
+      view: context.read<ViewBloc?>()?.state.view,
     );
   }
 
@@ -549,7 +557,8 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
 
   void _customizeBlockComponentBackgroundColorDecorator() {
     blockComponentBackgroundColorDecorator = (Node node, String colorString) {
-      if (mounted && context.mounted) {
+      final context = node.context;
+      if (context != null && context.mounted) {
         return buildEditorCustomizedColor(context, node, colorString);
       }
       return null;

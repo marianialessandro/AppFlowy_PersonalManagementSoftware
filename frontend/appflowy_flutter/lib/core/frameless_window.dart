@@ -24,6 +24,21 @@ class CocoaWindowChannel {
   Future<void> zoom() async {
     await _channel.invokeMethod("zoom");
   }
+
+  Future<void> setSettingsHandler(VoidCallback? handler) async {
+    _channel.setMethodCallHandler(
+      handler == null
+          ? null
+          : (call) async {
+              if (call.method != "showSettings") {
+                throw MissingPluginException(call.method);
+              }
+              handler();
+            },
+    );
+    final optionalChannel = OptionalMethodChannel(_channel.name);
+    await optionalChannel.invokeMethod<void>("setSettingsAvailable", handler != null);
+  }
 }
 
 class MoveWindowDetector extends StatefulWidget {

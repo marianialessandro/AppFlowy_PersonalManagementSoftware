@@ -62,6 +62,9 @@ class FlowyRunner {
   // method is called.
   static var currentMode = integrationMode();
 
+  // Integration tests still exercise upstream cloud flows.
+  static bool get isLocalOnly => !currentMode.isTest;
+
   static Future<FlowyRunnerContext> run(
     EntryPoint f,
     IntegrationMode mode, {
@@ -144,8 +147,6 @@ class FlowyRunner {
           // The DeviceOrApplicationInfoTask should be placed before the AppWidgetTask to fetch the app information.
           // It is unable to get the device information from the test environment.
           const ApplicationInfoTask(),
-          // The auto update task should be placed after the ApplicationInfoTask to fetch the latest version.
-          if (!mode.isIntegrationTest) AutoUpdateTask(),
           const HotKeyTask(),
           if (isAppFlowyCloudEnabled) InitAppFlowyCloudTask(),
           const InitAppWidgetTask(),

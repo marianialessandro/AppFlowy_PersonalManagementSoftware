@@ -21,7 +21,6 @@ serde_repr.workspace = true
 serde_json.workspace = true
 bytes.workspace = true
 crossbeam-utils = "0.8.15"
-lazy_static = "1.4.0"
 tracing.workspace = true
 lib-log.workspace = true
 semver = "1.0.22"
@@ -45,6 +44,10 @@ flowy-derive.workspace = true
 serde_yaml = "0.9.27"
 flowy-error = { workspace = true, features = ["impl_from_sqlite", "impl_from_dispatch_error", "impl_from_appflowy_cloud", "impl_from_reqwest", "impl_from_serde", "dart"] }
 futures = "0.3.31"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+chrono.workspace = true
+sqlx = { version = "0.8.6", default-features = false, features = ["mysql", "runtime-tokio", "tls-rustls-ring"] }
 
 [features]
 default = ["dart"]

@@ -117,14 +117,8 @@ Future<void> doPaste(EditorState editorState) async {
   // if the image data is not null, we should handle it first
   // because the image URL in the HTML may not be reachable due to permission issues
   // For example, when pasting an image from Slack, the image URL provided is not public.
-  if (image != null && image.$2?.isNotEmpty == true) {
-    final documentBloc =
-        editorState.document.root.context?.read<DocumentBloc>();
-    final documentId = documentBloc?.documentId;
-    if (documentId == null || documentId.isEmpty) {
-      return;
-    }
-
+  final documentId = editorState.document.root.context?.read<DocumentBloc?>()?.documentId;
+  if (image != null && image.$2?.isNotEmpty == true && documentId != null && documentId.isNotEmpty) {
     await editorState.deleteSelectionIfNeeded();
     final result = await editorState.pasteImage(
       image.$1,

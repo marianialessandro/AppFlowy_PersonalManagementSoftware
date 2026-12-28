@@ -1,6 +1,7 @@
 import 'package:appflowy/generated/flowy_svgs.g.dart';
 import 'package:appflowy/generated/locale_keys.g.dart';
 import 'package:appflowy/shared/feature_flags.dart';
+import 'package:appflowy/startup/startup.dart';
 import 'package:appflowy/workspace/application/settings/settings_dialog_bloc.dart';
 import 'package:appflowy/workspace/presentation/settings/widgets/settings_menu_element.dart';
 import 'package:appflowy_backend/protobuf/flowy-user/protobuf.dart';
@@ -29,6 +30,8 @@ class SettingsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AppFlowyTheme.of(context);
+
+    final financeEntry = SettingsMenuElement(page: SettingsPage.finance, selectedPage: currentPage, label: LocaleKeys.workspaceFinance_title.tr(), icon: const FlowySvg(FlowySvgs.dashboard_m, size: Size.square(20)), changeSelectedPage: changeSelectedPage);
 
     return Container(
       decoration: BoxDecoration(
@@ -79,6 +82,16 @@ class SettingsMenu extends StatelessWidget {
               icon: const FlowySvg(FlowySvgs.settings_page_database_m),
               changeSelectedPage: changeSelectedPage,
             ),
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS)
+              SettingsMenuElement(
+                page: SettingsPage.meetings,
+                selectedPage: currentPage,
+                label: 'workspaceMeetings.title'.tr(),
+                icon: const FlowySvg(FlowySvgs.group_s, size: Size.square(20)),
+                changeSelectedPage: changeSelectedPage,
+              ),
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS)
+              financeEntry,
             SettingsMenuElement(
               page: SettingsPage.notifications,
               selectedPage: currentPage,
@@ -86,13 +99,14 @@ class SettingsMenu extends StatelessWidget {
               icon: const FlowySvg(FlowySvgs.settings_page_bell_m),
               changeSelectedPage: changeSelectedPage,
             ),
-            SettingsMenuElement(
-              page: SettingsPage.cloud,
-              selectedPage: currentPage,
-              label: LocaleKeys.settings_menu_cloudSettings.tr(),
-              icon: const FlowySvg(FlowySvgs.settings_page_cloud_m),
-              changeSelectedPage: changeSelectedPage,
-            ),
+            if (!FlowyRunner.isLocalOnly)
+              SettingsMenuElement(
+                page: SettingsPage.cloud,
+                selectedPage: currentPage,
+                label: LocaleKeys.settings_menu_cloudSettings.tr(),
+                icon: const FlowySvg(FlowySvgs.settings_page_cloud_m),
+                changeSelectedPage: changeSelectedPage,
+              ),
             SettingsMenuElement(
               page: SettingsPage.shortcuts,
               selectedPage: currentPage,

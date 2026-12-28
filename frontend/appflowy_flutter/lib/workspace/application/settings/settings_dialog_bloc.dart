@@ -26,6 +26,8 @@ enum SettingsPage {
   cloud,
   member,
   featureFlags,
+  meetings,
+  finance,
 }
 
 class SettingsDialogBloc

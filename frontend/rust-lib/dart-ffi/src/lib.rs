@@ -2,11 +2,10 @@
 
 use allo_isolate::Isolate;
 use futures::ready;
-use lazy_static::lazy_static;
 use semver::Version;
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, LazyLock, RwLock};
 use std::task::{Context, Poll};
 use std::{ffi::CStr, os::raw::c_char};
 use tokio::sync::mpsc;
@@ -33,14 +32,17 @@ use crate::{
 mod appflowy_yaml;
 mod c;
 mod env_serde;
+#[cfg(target_os = "macos")]
+mod finance;
+#[cfg(target_os = "macos")]
+mod meetings;
 mod model;
 mod notification;
 mod protobuf;
 
-lazy_static! {
-  static ref DART_APPFLOWY_CORE: DartAppFlowyCore = DartAppFlowyCore::new();
-  static ref LOG_STREAM_ISOLATE: RwLock<Option<Isolate>> = RwLock::new(None);
-}
+static DART_APPFLOWY_CORE: LazyLock<&DartAppFlowyCore> =
+  LazyLock::new(|| Box::leak(Box::new(DartAppFlowyCore::new())));
+static LOG_STREAM_ISOLATE: RwLock<Option<Isolate>> = RwLock::new(None);
 
 pub struct Task {
   dispatcher: Arc<AFPluginDispatcher>,
@@ -251,7 +253,13 @@ pub extern "C" fn set_log_stream_port(port: i64) -> i32 {
 
 #[inline(never)]
 #[no_mangle]
-pub extern "C" fn link_me_please() {}
+pub extern "C" fn link_me_please() {
+  #[cfg(target_os = "macos")]
+  {
+    finance::link();
+    meetings::link();
+  }
+}
 
 #[inline(always)]
 #[allow(clippy::blocks_in_conditions)]

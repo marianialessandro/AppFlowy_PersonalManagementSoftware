@@ -16,7 +16,7 @@ import 'package:flutter/material.dart';
 
 List<CharacterShortcutEvent> buildCharacterShortcutEvents(
   BuildContext context,
-  DocumentBloc documentBloc,
+  DocumentBloc? documentBloc,
   EditorStyleCustomizer styleCustomizer,
   InlineActionsService inlineActionsService,
   SlashMenuItemsBuilder slashMenuItemsBuilder,
@@ -50,42 +50,33 @@ List<CharacterShortcutEvent> buildCharacterShortcutEvents(
     customFormatNumberToNumberedList,
     customFormatSignToHeading,
 
-    ...standardCharacterShortcutEvents
-      ..removeWhere(
-        (shortcut) => [
+    ...standardCharacterShortcutEvents.where(
+        (shortcut) => ![
           slashCommand, // Remove default slash command
           formatGreaterEqual, // Overridden by customFormatGreaterEqual
           formatNumberToNumberedList, // Overridden by customFormatNumberToNumberedList
           formatSignToHeading, // Overridden by customFormatSignToHeading
           formatDoubleHyphenEmDash, // Overridden by customFormatDoubleHyphenEmDash
         ].contains(shortcut),
+    ),
+
+    if (documentBloc != null) ...[
+      inlineActionsCommand(
+        inlineActionsService,
+        style: styleCustomizer.inlineActionsMenuStyleBuilder(),
       ),
+      pageReferenceShortcutBrackets(
+        context,
+        documentBloc.documentId,
+        styleCustomizer.inlineActionsMenuStyleBuilder(),
+      ),
+      pageReferenceShortcutPlusSign(
+        context,
+        documentBloc.documentId,
+        styleCustomizer.inlineActionsMenuStyleBuilder(),
+      ),
+    ],
 
-    /// Inline Actions
-    /// - Reminder
-    /// - Inline-page reference
-    inlineActionsCommand(
-      inlineActionsService,
-      style: styleCustomizer.inlineActionsMenuStyleBuilder(),
-    ),
-
-    /// Inline page menu
-    /// - Using `[[`
-    pageReferenceShortcutBrackets(
-      context,
-      documentBloc.documentId,
-      styleCustomizer.inlineActionsMenuStyleBuilder(),
-    ),
-
-    /// - Using `+`
-    pageReferenceShortcutPlusSign(
-      context,
-      documentBloc.documentId,
-      styleCustomizer.inlineActionsMenuStyleBuilder(),
-    ),
-
-    /// show emoji list
-    /// - Using `:`
     emojiCommand(context),
   ];
 }

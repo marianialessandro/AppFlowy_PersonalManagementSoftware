@@ -47,6 +47,10 @@
 			<key>NSAllowsArbitraryLoads</key>
 			<true />
 		</dict>
+		<key>NSCalendarsFullAccessUsageDescription</key>
+		<string>AppFlowy displays events from your Mac calendars and saves changes you make in its Calendar screen.</string>
+		<key>NSCalendarsUsageDescription</key>
+		<string>AppFlowy displays events from your Mac calendars and saves changes you make in its Calendar screen.</string>
 		<key>NSHumanReadableCopyright</key>
 		<string>$(PRODUCT_COPYRIGHT)</string>
 		<key>NSMainNibFile</key>

@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:appflowy/core/frameless_window.dart';
 import 'package:appflowy/startup/startup.dart';
 import 'package:appflowy/startup/tasks/app_window_size_manager.dart';
 import 'package:appflowy/workspace/application/home/home_setting_bloc.dart';
@@ -207,14 +209,24 @@ class _HomeHotKeysState extends State<HomeHotKeys> {
       keyDownHandler: (_) => createNewPageNotifier.value++,
     ),
 
-    // Open settings dialog
-    openSettingsHotKey(context),
+    if (!Platform.isMacOS) openSettingsHotKey(context),
   ];
 
   @override
   void initState() {
     super.initState();
     _registerHotKeys(context);
+    if (Platform.isMacOS) {
+      unawaited(CocoaWindowChannel.instance.setSettingsHandler(() => toggleSettingsDialog(context)));
+    }
+  }
+
+  @override
+  void dispose() {
+    if (Platform.isMacOS) {
+      unawaited(CocoaWindowChannel.instance.setSettingsHandler(null));
+    }
+    super.dispose();
   }
 
   @override

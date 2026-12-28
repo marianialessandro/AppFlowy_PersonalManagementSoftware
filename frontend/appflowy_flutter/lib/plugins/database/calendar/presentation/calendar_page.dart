@@ -27,6 +27,7 @@ import 'package:universal_platform/universal_platform.dart';
 import '../../application/row/row_controller.dart';
 import '../../widgets/row/row_detail.dart';
 import 'calendar_day.dart';
+import 'desktop_calendar.dart';
 import 'layout/sizes.dart';
 import 'toolbar/calendar_setting_bar.dart';
 
@@ -102,6 +103,7 @@ class _CalendarPageState extends State<CalendarPage> {
   final _eventController = EventController<CalendarDayEvent>();
   late final CalendarBloc _calendarBloc;
   GlobalKey<MonthViewState>? _calendarState;
+  bool _showDesktopCalendar = false;
 
   @override
   void initState() {
@@ -136,6 +138,22 @@ class _CalendarPageState extends State<CalendarPage> {
         ],
         child: MultiBlocListener(
           listeners: [
+            BlocListener<CalendarBloc, CalendarState>(
+              listenWhen: (previous, current) =>
+                  previous.editingEvent != current.editingEvent,
+              listener: (context, state) {
+                final event = state.editingEvent?.event;
+                if (_showDesktopCalendar && event != null) {
+                  _calendarBloc
+                      .add(const CalendarEvent.newEventPopupDisplayed());
+                  showEventDetails(
+                    context: context,
+                    databaseController: widget.databaseController,
+                    rowMeta: event.event.rowMeta,
+                  );
+                }
+              },
+            ),
             BlocListener<CalendarBloc, CalendarState>(
               listenWhen: (p, c) => p.initialEvents != c.initialEvents,
               listener: (context, state) {
@@ -197,6 +215,38 @@ class _CalendarPageState extends State<CalendarPage> {
                   if (value) {
                     return const Center(
                       child: CircularProgressIndicator.adaptive(),
+                    );
+                  }
+                  if (_showDesktopCalendar) {
+                    final canEdit =
+                        context.watch<PageAccessLevelBloc>().state.isEditable;
+                    final canCreate = canEdit && state.settings != null;
+                    return LayoutBuilder(
+                      builder: (context, constraints) => SizedBox(
+                        height: constraints.hasBoundedHeight
+                            ? constraints.maxHeight
+                            : 640,
+                        child: DesktopCalendar(
+                          events: state.allEvents,
+                          firstDayOfWeek: state.settings?.firstDayOfWeek ?? 0,
+                          onOpen: (event) => _calendarBloc.add(
+                            CalendarEvent.openRowDetail(event.event.rowMeta),
+                          ),
+                          onClose: () =>
+                              setState(() => _showDesktopCalendar = false),
+                          onCreate: canCreate
+                              ? (date) => _calendarBloc
+                                  .add(CalendarEvent.createEvent(date))
+                              : null,
+                          onMove: canEdit
+                              ? (event, day) => _calendarBloc
+                                  .add(CalendarEvent.moveEvent(event, day))
+                              : null,
+                          unscheduledEvents: UnscheduledEventsButton(
+                            databaseController: widget.databaseController,
+                          ),
+                        ),
+                      ),
                     );
                   }
                   return _buildCalendar(
@@ -340,6 +390,15 @@ class _CalendarPageState extends State<CalendarPage> {
             onPressed: () => _calendarState?.currentState?.nextPage(),
           ),
           const HSpace(6.0),
+          if (!UniversalPlatform.isMobile && !widget.shrinkWrap)
+            IconButton(
+              tooltip: LocaleKeys.calendar_navigation_openPlanner.tr(),
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 24),
+              padding: const EdgeInsets.all(3),
+              iconSize: 16,
+              icon: const Icon(Icons.view_week_outlined),
+              onPressed: () => setState(() => _showDesktopCalendar = true),
+            ),
           UnscheduledEventsButton(
             databaseController: widget.databaseController,
           ),

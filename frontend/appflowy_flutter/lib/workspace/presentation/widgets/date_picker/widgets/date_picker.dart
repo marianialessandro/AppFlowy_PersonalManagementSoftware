@@ -20,6 +20,13 @@ class DatePicker extends StatefulWidget {
     this.onRangeSelected,
     this.onCalendarCreated,
     this.onPageChanged,
+    this.startingDayOfWeek = StartingDayOfWeek.sunday,
+    this.selectedColor,
+    this.selectedForegroundColor,
+    this.rangeHighlightColor,
+    this.rowHeight,
+    this.daysOfWeekHeight,
+    this.horizontalPadding = 16,
   });
 
   final bool isRange;
@@ -30,6 +37,13 @@ class DatePicker extends StatefulWidget {
   final DateTime? selectedDay;
 
   final DateTime focusedDay;
+  final StartingDayOfWeek startingDayOfWeek;
+  final Color? selectedColor;
+  final Color? selectedForegroundColor;
+  final Color? rangeHighlightColor;
+  final double? rowHeight;
+  final double? daysOfWeekHeight;
+  final double horizontalPadding;
 
   final void Function(
     DateTime selectedDay,
@@ -73,15 +87,18 @@ class _DatePickerState extends State<DatePicker> {
             selectedColor: Theme.of(context).colorScheme.primary,
           );
 
+    final selectedColor = widget.selectedColor ?? calendarStyle.selectedColor;
+    final selectedForeground = widget.selectedForegroundColor ?? Theme.of(context).colorScheme.surface;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: EdgeInsets.symmetric(horizontal: widget.horizontalPadding),
       child: TableCalendar(
         firstDay: kFirstDay,
         lastDay: kLastDay,
         focusedDay: widget.focusedDay,
-        rowHeight: calendarStyle.rowHeight,
+        startingDayOfWeek: widget.startingDayOfWeek,
+        rowHeight: widget.rowHeight ?? calendarStyle.rowHeight,
         calendarFormat: _calendarFormat,
-        daysOfWeekHeight: calendarStyle.dowHeight,
+        daysOfWeekHeight: widget.daysOfWeekHeight ?? calendarStyle.dowHeight,
         rangeSelectionMode: widget.isRange
             ? RangeSelectionMode.enforced
             : RangeSelectionMode.disabled,
@@ -96,36 +113,36 @@ class _DatePickerState extends State<DatePicker> {
           cellMargin: const EdgeInsets.all(3.5),
           defaultDecoration: boxDecoration,
           selectedDecoration: boxDecoration.copyWith(
-            color: calendarStyle.selectedColor,
+            color: selectedColor,
           ),
           todayDecoration: boxDecoration.copyWith(
             color: Colors.transparent,
-            border: Border.all(color: calendarStyle.selectedColor),
+            border: Border.all(color: selectedColor),
           ),
           weekendDecoration: boxDecoration,
           outsideDecoration: boxDecoration,
           rangeStartDecoration: boxDecoration.copyWith(
-            color: calendarStyle.selectedColor,
+            color: selectedColor,
           ),
           rangeEndDecoration: boxDecoration.copyWith(
-            color: calendarStyle.selectedColor,
+            color: selectedColor,
           ),
           defaultTextStyle: textStyle,
           weekendTextStyle: textStyle,
           selectedTextStyle: textStyle.copyWith(
-            color: Theme.of(context).colorScheme.surface,
+            color: selectedForeground,
           ),
           rangeStartTextStyle: textStyle.copyWith(
-            color: Theme.of(context).colorScheme.surface,
+            color: selectedForeground,
           ),
           rangeEndTextStyle: textStyle.copyWith(
-            color: Theme.of(context).colorScheme.surface,
+            color: selectedForeground,
           ),
           todayTextStyle: textStyle,
           outsideTextStyle: textStyle.copyWith(
             color: Theme.of(context).disabledColor,
           ),
-          rangeHighlightColor: Theme.of(context).colorScheme.secondaryContainer,
+          rangeHighlightColor: widget.rangeHighlightColor ?? Theme.of(context).colorScheme.secondaryContainer,
         ),
         calendarBuilders: CalendarBuilders(
           dowBuilder: (context, day) {

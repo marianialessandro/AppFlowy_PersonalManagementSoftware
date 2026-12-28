@@ -19,13 +19,14 @@ List<SelectionMenuItem> slashMenuItemsBuilder({
 }) {
   final isInTable = node != null && node.parentTableCellNode != null;
   final isMobile = UniversalPlatform.isMobile;
+  final hasDocument = documentBloc != null;
   bool isEmpty = false;
   if (editorState == null || editorState.isEmptyForContinueWriting()) {
     if (view == null || view.name.isEmpty) {
       isEmpty = true;
     }
   }
-  if (isMobile) {
+  if (isMobile && hasDocument) {
     if (isInTable) {
       return mobileItemsInTale;
     } else {
@@ -33,7 +34,7 @@ List<SelectionMenuItem> slashMenuItemsBuilder({
     }
   } else {
     if (isInTable) {
-      return _simpleTableSlashMenuItems();
+      return _simpleTableSlashMenuItems(hasDocument: hasDocument);
     } else {
       return _defaultSlashMenuItems(
         isLocalMode: isLocalMode,
@@ -60,10 +61,11 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
   DocumentBloc? documentBloc,
   bool isEmpty = false,
 }) {
+  final hasDocument = documentBloc != null;
   return [
     // ai
-    if (!isEmpty) continueWritingSlashMenuItem,
-    aiWriterSlashMenuItem,
+    if (hasDocument && !isEmpty) continueWritingSlashMenuItem,
+    if (hasDocument) aiWriterSlashMenuItem,
 
     paragraphSlashMenuItem,
 
@@ -73,7 +75,7 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
     heading3SlashMenuItem,
 
     // image
-    imageSlashMenuItem,
+    if (hasDocument) imageSlashMenuItem,
 
     // list
     bulletedListSlashMenuItem,
@@ -90,7 +92,7 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
     tableSlashMenuItem,
 
     // link to page
-    linkToPageSlashMenuItem,
+    if (hasDocument) linkToPageSlashMenuItem,
 
     // columns
     // 2-4 columns
@@ -100,15 +102,15 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
 
     // grid
     if (documentBloc != null) gridSlashMenuItem(documentBloc),
-    referencedGridSlashMenuItem,
+    if (hasDocument) referencedGridSlashMenuItem,
 
     // kanban
     if (documentBloc != null) kanbanSlashMenuItem(documentBloc),
-    referencedKanbanSlashMenuItem,
+    if (hasDocument) referencedKanbanSlashMenuItem,
 
     // calendar
     if (documentBloc != null) calendarSlashMenuItem(documentBloc),
-    referencedCalendarSlashMenuItem,
+    if (hasDocument) referencedCalendarSlashMenuItem,
 
     // callout
     calloutSlashMenuItem,
@@ -132,16 +134,16 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
     emojiSlashMenuItem,
 
     // date or reminder
-    dateOrReminderSlashMenuItem,
+    if (hasDocument) dateOrReminderSlashMenuItem,
 
     // photo gallery
-    photoGallerySlashMenuItem,
+    if (hasDocument) photoGallerySlashMenuItem,
 
     // file
-    fileSlashMenuItem,
+    if (hasDocument) fileSlashMenuItem,
 
     // sub page
-    subPageSlashMenuItem,
+    if (hasDocument) subPageSlashMenuItem,
   ];
 }
 
@@ -151,7 +153,7 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
 ///
 /// - Database Items
 /// - Image Gallery
-List<SelectionMenuItem> _simpleTableSlashMenuItems() {
+List<SelectionMenuItem> _simpleTableSlashMenuItems({required bool hasDocument}) {
   return [
     paragraphSlashMenuItem,
 
@@ -161,7 +163,7 @@ List<SelectionMenuItem> _simpleTableSlashMenuItems() {
     heading3SlashMenuItem,
 
     // image
-    imageSlashMenuItem,
+    if (hasDocument) imageSlashMenuItem,
 
     // list
     bulletedListSlashMenuItem,
@@ -175,7 +177,7 @@ List<SelectionMenuItem> _simpleTableSlashMenuItems() {
     quoteSlashMenuItem,
 
     // link to page
-    linkToPageSlashMenuItem,
+    if (hasDocument) linkToPageSlashMenuItem,
 
     // callout
     calloutSlashMenuItem,
@@ -196,12 +198,12 @@ List<SelectionMenuItem> _simpleTableSlashMenuItems() {
     emojiSlashMenuItem,
 
     // date or reminder
-    dateOrReminderSlashMenuItem,
+    if (hasDocument) dateOrReminderSlashMenuItem,
 
     // file
-    fileSlashMenuItem,
+    if (hasDocument) fileSlashMenuItem,
 
     // sub page
-    subPageSlashMenuItem,
+    if (hasDocument) subPageSlashMenuItem,
   ];
 }

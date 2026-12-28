@@ -96,7 +96,8 @@ class _MobileHomeSettingPageState extends State<MobileHomeSettingPage> {
                     const WorkspaceSettingGroup(),
                   const AppearanceSettingGroup(),
                   const LanguageSettingGroup(),
-                  if (Env.enableCustomCloud) const CloudSettingGroup(),
+                  if (!FlowyRunner.isLocalOnly && Env.enableCustomCloud)
+                    const CloudSettingGroup(),
                   if (isAuthEnabled)
                     AiSettingsGroup(
                       key: ValueKey(currentWorkspaceId),
@@ -105,10 +106,11 @@ class _MobileHomeSettingPageState extends State<MobileHomeSettingPage> {
                     ),
                   const SupportSettingGroup(),
                   const AboutSettingGroup(),
-                  UserSessionSettingGroup(
-                    userProfile: userProfile,
-                    showThirdPartyLogin: false,
-                  ),
+                  if (!FlowyRunner.isLocalOnly)
+                    UserSessionSettingGroup(
+                      userProfile: userProfile,
+                      showThirdPartyLogin: false,
+                    ),
                   const VSpace(20),
                 ],
               ),

@@ -57,8 +57,12 @@ class AppTheme {
     String themeName, {
     FlowyPluginService? pluginService,
   }) async {
-    pluginService ??= FlowyPluginService.instance;
-    for (final theme in await themes(pluginService)) {
+    for (final theme in builtins) {
+      if (theme.themeName == themeName) {
+        return theme;
+      }
+    }
+    for (final theme in await _plugins(pluginService ?? FlowyPluginService.instance)) {
       if (theme.themeName == themeName) {
         return theme;
       }

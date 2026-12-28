@@ -4,8 +4,13 @@ import FlutterMacOS
 private let kTrafficLightOffetTop = 14
 
 class MainFlutterWindow: NSWindow {
+  private var macCalendarChannel: MacCalendarChannel?
+  private var cocoaWindowChannel: FlutterMethodChannel?
+  private var canOpenSettings = false
+
   func registerMethodChannel(flutterViewController: FlutterViewController) {
     let cocoaWindowChannel = FlutterMethodChannel(name: "flutter/cocoaWindow", binaryMessenger: flutterViewController.engine.binaryMessenger)
+    self.cocoaWindowChannel = cocoaWindowChannel
     cocoaWindowChannel.setMethodCallHandler({
       (call: FlutterMethodCall, result: FlutterResult) -> Void in
       if call.method == "setWindowPosition" {
@@ -29,10 +34,28 @@ class MainFlutterWindow: NSWindow {
         self.zoom(self)
         result(nil)
         return
+      } else if call.method == "setSettingsAvailable" {
+        self.canOpenSettings = call.arguments as? Bool ?? false
+        result(nil)
+        return
       }
 
       result(FlutterMethodNotImplemented)
     })
+  }
+
+  @IBAction func showSettings(_ sender: Any?) {
+    guard canOpenSettings else { return }
+    if isMiniaturized { deminiaturize(sender) }
+    makeKeyAndOrderFront(sender)
+    cocoaWindowChannel?.invokeMethod("showSettings", arguments: nil)
+  }
+
+  override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+    if menuItem.action == #selector(showSettings(_:)) {
+      return canOpenSettings
+    }
+    return super.validateMenuItem(menuItem)
   }
 
   func layoutTrafficLightButton(titlebarView: NSView, button: NSButton, offsetTop: CGFloat, offsetLeft: CGFloat) {
@@ -68,6 +91,7 @@ class MainFlutterWindow: NSWindow {
     self.contentViewController = flutterViewController
 
     self.registerMethodChannel(flutterViewController: flutterViewController)
+    macCalendarChannel = MacCalendarChannel(messenger: flutterViewController.engine.binaryMessenger)
 
     self.setFrame(windowFrame, display: true)
     self.titlebarAppearsTransparent = true

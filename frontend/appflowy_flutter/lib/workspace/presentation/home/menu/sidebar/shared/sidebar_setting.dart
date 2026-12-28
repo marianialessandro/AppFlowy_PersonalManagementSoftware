@@ -29,18 +29,17 @@ HotKeyItem openSettingsHotKey(
           UniversalPlatform.isMacOS ? KeyModifier.meta : KeyModifier.control,
         ],
       ),
-      keyDownHandler: (_) {
-        if (_settingsDialogKey.currentContext == null) {
-          showSettingsDialog(
-            context,
-            userWorkspaceBloc: context.read<UserWorkspaceBloc>(),
-          );
-        } else {
-          Navigator.of(context, rootNavigator: true)
-              .popUntil((route) => route.isFirst);
-        }
-      },
+      keyDownHandler: (_) => toggleSettingsDialog(context),
     );
+
+void toggleSettingsDialog(BuildContext context) {
+  final dialogContext = _settingsDialogKey.currentContext;
+  if (dialogContext != null) {
+    Navigator.of(dialogContext, rootNavigator: true).pop();
+  } else {
+    showSettingsDialog(context, userWorkspaceBloc: context.read<UserWorkspaceBloc>());
+  }
+}
 
 class UserSettingButton extends StatefulWidget {
   const UserSettingButton({

@@ -53,8 +53,10 @@ GoRouter generateRouter(Widget child) {
       // It needs LaunchConfiguration as a parameter, so we get it from ApplicationWidget's child.
       _rootRoute(child),
       // Routes in both desktop and mobile
-      _signInScreenRoute(),
-      _skipLogInScreenRoute(),
+      if (!FlowyRunner.isLocalOnly) ...[
+        _signInScreenRoute(),
+        _skipLogInScreenRoute(),
+      ],
       _workspaceErrorScreenRoute(),
       // Desktop only
       if (UniversalPlatform.isDesktop) _desktopHomeScreenRoute(),
@@ -62,8 +64,10 @@ GoRouter generateRouter(Widget child) {
       if (UniversalPlatform.isMobile) ...[
         // settings
         _mobileHomeSettingPageRoute(),
-        _mobileCloudSettingAppFlowyCloudPageRoute(),
-        _mobileLaunchSettingsPageRoute(),
+        if (!FlowyRunner.isLocalOnly) ...[
+          _mobileCloudSettingAppFlowyCloudPageRoute(),
+          _mobileLaunchSettingsPageRoute(),
+        ],
         _mobileFeatureFlagPageRoute(),
 
         // view page

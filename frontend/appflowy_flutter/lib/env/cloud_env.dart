@@ -202,6 +202,13 @@ class AppFlowyCloudSharedEnv {
   AuthenticatorType get authenticatorType => _authenticatorType;
 
   static Future<AppFlowyCloudSharedEnv> fromEnv() async {
+    if (FlowyRunner.isLocalOnly) {
+      return AppFlowyCloudSharedEnv(
+        authenticatorType: AuthenticatorType.local,
+        appflowyCloudConfig: AppFlowyCloudConfiguration.defaultConfig(),
+      );
+    }
+
     // If [Env.enableCustomCloud] is true, then use the custom cloud configuration.
     if (Env.enableCustomCloud) {
       // Use the custom cloud configuration.

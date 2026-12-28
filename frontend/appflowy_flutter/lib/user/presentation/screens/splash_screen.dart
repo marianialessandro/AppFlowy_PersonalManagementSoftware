@@ -1,5 +1,6 @@
 import 'package:appflowy/env/cloud_env.dart';
 import 'package:appflowy/generated/flowy_svgs.g.dart';
+import 'package:appflowy/generated/locale_keys.g.dart';
 import 'package:appflowy/startup/startup.dart';
 import 'package:appflowy/user/application/auth/auth_service.dart';
 import 'package:appflowy/user/application/splash_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:appflowy/user/presentation/helpers/helpers.dart';
 import 'package:appflowy/user/presentation/router.dart';
 import 'package:appflowy/user/presentation/screens/screens.dart';
 import 'package:appflowy_backend/dispatch/dispatch.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +23,7 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isAnon) {
+    if (isAnon && !FlowyRunner.isLocalOnly) {
       return FutureBuilder<void>(
         future: _registerIfNeeded(),
         builder: (context, snapshot) {
@@ -49,7 +51,33 @@ class SplashScreen extends StatelessWidget {
               initial: (r) => {},
             );
           },
-          child: const Body(),
+          child: FlowyRunner.isLocalOnly
+              ? BlocBuilder<SplashBloc, SplashState>(
+                  builder: (context, state) {
+                    final auth = state.auth;
+                    if (auth is Unauthenticated) {
+                      final message = auth.error.msg.isEmpty
+                          ? LocaleKeys.search_somethingWentWrong.tr()
+                          : auth.error.msg;
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(message, textAlign: TextAlign.center),
+                            TextButton(
+                              onPressed: () => context
+                                  .read<SplashBloc>()
+                                  .add(const SplashEvent.getUser()),
+                              child: Text(LocaleKeys.button_retry.tr()),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return const Body();
+                  },
+                )
+              : const Body(),
         ),
       ),
     );
@@ -61,6 +89,9 @@ class SplashScreen extends StatelessWidget {
     Authenticated authenticated,
   ) async {
     final result = await FolderEventGetCurrentWorkspaceSetting().send();
+    if (!context.mounted) {
+      return;
+    }
     result.fold(
       (workspaceSetting) {
         // After login, replace Splash screen by corresponding home screen
@@ -73,6 +104,9 @@ class SplashScreen extends StatelessWidget {
   }
 
   void _handleUnauthenticated(BuildContext context, Unauthenticated result) {
+    if (FlowyRunner.isLocalOnly) {
+      return;
+    }
     // replace Splash screen as root page
     if (isAuthEnabled || UniversalPlatform.isMobile) {
       context.go(SignInScreen.routeName);

@@ -11,7 +11,7 @@ import 'package:sized_context/sized_context.dart';
 import 'home_sizes.dart';
 
 class HomeLayout {
-  HomeLayout(BuildContext context) {
+  HomeLayout(BuildContext context, {double modeBarWidth = 0}) {
     final homeSetting = context.read<HomeSettingBloc>().state;
     showEditPanel = homeSetting.panelContext != null;
 
@@ -20,25 +20,25 @@ class HomeLayout {
       HomeSizes.minimumSidebarWidth,
     );
 
-    final screenWidthPx = context.widthPx;
+    final screenWidthPx = context.widthPx - modeBarWidth;
     context
         .read<HomeSettingBloc>()
         .add(HomeSettingEvent.checkScreenSize(screenWidthPx));
 
     showMenu = homeSetting.menuStatus == MenuStatus.expanded;
     if (showMenu) {
-      menuIsDrawer = context.widthPx <= PageBreaks.tabletPortrait;
+      menuIsDrawer = screenWidthPx <= PageBreaks.tabletPortrait;
     }
 
     showNotificationPanel = !homeSetting.isNotificationPanelCollapsed;
 
     homePageLOffset = (showMenu && !menuIsDrawer) ? menuWidth : 0.0;
 
-    menuSpacing = !showMenu && Platform.isMacOS ? 80.0 : 0.0;
+    menuSpacing = !showMenu && Platform.isMacOS ? 80.0 - modeBarWidth : 0.0;
     animDuration = homeSetting.resizeType.duration();
     editPanelWidth = HomeSizes.editPanelWidth;
-    notificationPanelWidth = MediaQuery.of(context).size.width -
-        (showEditPanel ? editPanelWidth : 0);
+    notificationPanelWidth =
+        screenWidthPx - (showEditPanel ? editPanelWidth : 0);
     homePageROffset = showEditPanel ? editPanelWidth : 0;
   }
 

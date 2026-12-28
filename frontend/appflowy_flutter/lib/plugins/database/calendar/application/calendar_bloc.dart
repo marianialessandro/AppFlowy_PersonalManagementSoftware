@@ -231,7 +231,9 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
       return result.fold(
         (_) async {
           final modifiedEvent = await _loadEvent(event.eventId);
-          add(CalendarEvent.didUpdateEvent(modifiedEvent!));
+          if (modifiedEvent != null && !isClosed) {
+            add(CalendarEvent.didUpdateEvent(modifiedEvent));
+          }
         },
         (err) {
           Log.error(err);
@@ -415,7 +417,11 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
     if (index == -1) {
       return false;
     }
-    return state.allEvents[index].date.day != event.date.day;
+    final before = state.allEvents[index].date;
+    final after = event.date;
+    return before.year != after.year ||
+        before.month != after.month ||
+        before.day != after.day;
   }
 
   bool _containsEvent(String rowId) {
@@ -423,9 +429,9 @@ class CalendarBloc extends Bloc<CalendarEvent, CalendarState> {
   }
 
   Int64 _eventTimestamp(CalendarDayEvent event, DateTime date) {
-    final time =
-        event.date.hour * 3600 + event.date.minute * 60 + event.date.second;
-    return Int64(date.millisecondsSinceEpoch ~/ 1000 + time);
+    final time = event.date;
+    final moved = DateTime(date.year, date.month, date.day, time.hour, time.minute, time.second);
+    return Int64(moved.millisecondsSinceEpoch ~/ 1000);
   }
 }
 

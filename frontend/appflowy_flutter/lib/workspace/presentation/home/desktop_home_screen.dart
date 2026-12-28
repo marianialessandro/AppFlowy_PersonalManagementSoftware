@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:appflowy/features/workspace/data/repositories/rust_workspace_repository_impl.dart';
 import 'package:appflowy/features/workspace/logic/workspace_bloc.dart';
 import 'package:appflowy/plugins/blank/blank.dart';
@@ -40,6 +42,7 @@ import '../widgets/sidebar_resizer.dart';
 import 'home_layout.dart';
 import 'home_stack.dart';
 import 'menu/sidebar/slider_menu_hover_trigger.dart';
+import 'workspace_mode_switcher.dart';
 
 class DesktopHomeScreen extends StatelessWidget {
   const DesktopHomeScreen({super.key});
@@ -178,7 +181,11 @@ class DesktopHomeScreen extends StatelessWidget {
     UserProfilePB userProfile,
     WorkspaceLatestPB workspaceSetting,
   ) {
-    final layout = HomeLayout(context);
+    final hasModeSwitcher = Platform.isMacOS;
+    final layout = HomeLayout(
+      context,
+      modeBarWidth: hasModeSwitcher ? WorkspaceModeSwitcher.width : 0,
+    );
     final homeStack = HomeStack(
       layout: layout,
       delegate: DesktopHomeScreenStackAdaptor(context),
@@ -197,7 +204,7 @@ class DesktopHomeScreen extends StatelessWidget {
         layout.showMenu ? const SidebarResizer() : const SizedBox.shrink();
     final editPanel = _buildEditPanel(context, layout: layout);
 
-    return _layoutWidgets(
+    final notes = _layoutWidgets(
       layout: layout,
       homeStack: homeStack,
       sidebar: sidebar,
@@ -207,6 +214,9 @@ class DesktopHomeScreen extends StatelessWidget {
       notificationPanel: notificationPanel,
       sliderHoverTrigger: sliderHoverTrigger,
     );
+    return hasModeSwitcher
+        ? WorkspaceModeSwitcher(notes: notes, sidebarWidth: layout.menuWidth)
+        : notes;
   }
 
   Widget _buildHomeSidebar(

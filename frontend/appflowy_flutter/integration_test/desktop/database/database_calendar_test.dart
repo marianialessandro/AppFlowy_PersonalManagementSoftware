@@ -1,7 +1,11 @@
+import 'package:appflowy/generated/locale_keys.g.dart';
 import 'package:appflowy/plugins/database/calendar/presentation/calendar_event_editor.dart';
+import 'package:appflowy/plugins/database/calendar/presentation/desktop_calendar.dart';
+import 'package:appflowy/plugins/database/widgets/row/row_detail.dart';
 import 'package:appflowy/shared/icon_emoji_picker/recent_icons.dart';
 import 'package:appflowy_backend/protobuf/flowy-database2/protobuf.dart';
 import 'package:appflowy_backend/protobuf/flowy-folder/view.pbenum.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flowy_infra_ui/style_widget/icon_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -20,6 +24,25 @@ void main() {
   });
 
   group('calendar', () {
+    testWidgets('open the desktop planner and create a database event', (tester) async {
+      await tester.initializeAppFlowy();
+      await tester.tapAnonymousSignInButton();
+      await tester.createNewPageWithNameUnderParent(
+        layout: ViewLayoutPB.Calendar,
+      );
+
+      await tester.tapButton(find.byTooltip(LocaleKeys.calendar_navigation_openPlanner.tr()));
+      expect(find.byType(DesktopCalendar), findsOneWidget);
+
+      await tester.tapButton(find.byTooltip(LocaleKeys.calendar_newEventButtonTooltip.tr()));
+      await tester.pumpAndSettle();
+      expect(find.byType(RowDetailPage), findsOneWidget);
+
+      await tester.dismissRowDetailPage();
+      await tester.tapButton(find.byTooltip(LocaleKeys.calendar_navigation_closePlanner.tr()));
+      expect(find.byType(DesktopCalendar), findsNothing);
+    });
+
     testWidgets('update calendar layout', (tester) async {
       await tester.initializeAppFlowy();
       await tester.tapAnonymousSignInButton();
